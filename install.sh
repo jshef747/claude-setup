@@ -25,10 +25,14 @@ add JuliusBrussee/caveman
 add DietrichGebert/ponytail
 add pbakaus/impeccable
 add hemichaeli/hebrew-rtl
+add coreyhaines31/marketingskills
+add orchestra-research/AI-research-SKILLs
 add "$C/local-plugins"
 
 for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail@ponytail \
-         impeccable@impeccable hebrew-rtl@hebrew-rtl level-bar@local-plugins he-replies@local-plugins; do
+         impeccable@impeccable hebrew-rtl@hebrew-rtl level-bar@local-plugins he-replies@local-plugins \
+         marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
+         agents@ai-research-skills observability@ai-research-skills; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
 echo "Done. Restart Claude Code."
