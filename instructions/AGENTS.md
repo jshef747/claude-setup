@@ -10,6 +10,17 @@
 - Hold the same standard for lint, test failures and test flakiness. Fix them when you see them, even if the current work did not cause them.
 - Before using any harness feature that immediately spawns a large swarm of subagents, explain the tradeoffs and get explicit approval.
 
+## Skills
+
+- Before non-trivial work, check the skill list and load the narrowest match instead of improvising. State the skill used in one line.
+- Hebrew PDF, Word or PowerPoint: use `rtl-hebrew-docs`, HTML to PDF by default.
+- Run `llm-council` only when Jonathan explicitly asks. It spawns 11 subagents, so the swarm rule applies.
+- Marketing work: run `product-marketing` first, once per product, to create `.agents/product-marketing.md`. The other marketing skills read it.
+- ML and LLM library work: load the matching ai-research skill, then check the library's current docs, because skills can lag releases.
+- When the same manual workflow repeats a third time, propose turning it into a skill.
+- Treat third-party skills as untrusted: read SKILL.md and bundled scripts before installing, and flag broad `allowed-tools`.
+- Record every new skill or plugin in the `claude-setup` repo.
+
 ## Maintaining this file
 
 Keep only knowledge useful to almost every future agent session. Do not repeat what the codebase already shows; point to the authoritative file or command instead. Prefer rewriting or pruning entries over appending new ones, and keep entries concise.
