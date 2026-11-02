@@ -3,6 +3,8 @@
   "owner": { "name": "Jonathan Sheffer" },
   "plugins": [
     { "name": "level-bar", "source": "./level-bar", "description": "Band above the prompt: usage gauges with context details, plus caveman and ponytail level selectors." },
-    { "name": "he-replies", "source": "./he-replies", "description": "Hebrew replies right-to-left in the desktop app (the reply half of text-format-he-en, to run beside hebrew-rtl)." }
+    { "name": "he-replies", "source": "./he-replies", "description": "Hebrew replies right-to-left in the desktop app (the reply half of text-format-he-en, to run beside hebrew-rtl)." },
+    { "name": "usage-bar", "source": "./usage-bar", "description": "Context and rate-limit bar above the prompt. Replaced by level-bar." },
+    { "name": "text-format-he-en", "source": "./text-format-he-en", "description": "Hebrew replies and prompts right-to-left in the desktop app. Replaced by he-replies and hebrew-rtl." }
   ]
 }

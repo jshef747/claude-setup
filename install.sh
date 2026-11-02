@@ -9,6 +9,15 @@ mkdir -p "$C/skills" "$C/local-plugins"
 cp -R skills/. "$C/skills/"
 cp -R local-plugins/. "$C/local-plugins/"
 
+# Keep local edits: instructions are only copied to a machine that has none.
+keep() { [ -e "$2" ] && echo "kept existing $2" || cp "$1" "$2"; }
+mkdir -p "$HOME/.codex"
+keep instructions/AGENTS.md "$HOME/.codex/AGENTS.md"
+keep instructions/CLAUDE.md "$C/CLAUDE.md"
+
+# The agent-desktop skill needs its CLI.
+npm install -g --allow-scripts=agent-desktop agent-desktop || echo "!! failed: agent-desktop"
+
 add() { claude plugin marketplace add "$1" >/dev/null 2>&1 || true; }
 add anthropics/claude-plugins-community
 add nykooi1/vibe-wise
