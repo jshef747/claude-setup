@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs my Claude Code skills and plugins. Safe to re-run.
+# Installs my skills, plugins and global instructions for Claude Code and Cursor. Safe to re-run.
 set -euo pipefail
 cd "$(dirname "$0")"
 C="$HOME/.claude"
-command -v claude >/dev/null || { echo "Install Claude Code first: https://claude.com/claude-code"; exit 1; }
 
+# Cursor also loads skills from ~/.claude/skills and imports plugins installed by Claude Code.
 mkdir -p "$C/skills" "$C/local-plugins"
 cp -R skills/. "$C/skills/"
 cp -R local-plugins/. "$C/local-plugins/"
@@ -15,8 +15,20 @@ mkdir -p "$HOME/.codex"
 keep instructions/AGENTS.md "$HOME/.codex/AGENTS.md"
 keep instructions/CLAUDE.md "$C/CLAUDE.md"
 
+# Cursor ignores the global AGENTS.md, so it gets an always-applied user rule rebuilt from it on every run.
+mkdir -p "$HOME/.cursor/rules"
+{
+  printf -- '---\ndescription: Global agent instructions. Generated from ~/.codex/AGENTS.md by claude-setup/install.sh - edit that file and re-run.\nalwaysApply: true\n---\n\n'
+  cat "$HOME/.codex/AGENTS.md"
+} > "$HOME/.cursor/rules/global-instructions.mdc"
+
 # The agent-desktop skill needs its CLI.
 npm install -g --allow-scripts=agent-desktop agent-desktop || echo "!! failed: agent-desktop"
+
+command -v claude >/dev/null || {
+  echo "Claude Code not found, so plugins were skipped. Install it (https://claude.com/claude-code) and re-run; Cursor imports them from there."
+  exit 0
+}
 
 add() { claude plugin marketplace add "$1" >/dev/null 2>&1 || true; }
 add anthropics/claude-plugins-community
@@ -35,4 +47,4 @@ for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail
          agents@ai-research-skills observability@ai-research-skills; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
-echo "Done. Restart Claude Code."
+echo "Done. Restart Claude Code and Cursor."

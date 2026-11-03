@@ -1,6 +1,6 @@
 # claude-setup
 
-My Claude Code skills, plugins and global agent instructions.
+My Claude Code and Cursor skills, plugins and global agent instructions.
 
 ```bash
 gh repo clone jshef747/claude-setup ~/claude-setup && ~/claude-setup/install.sh
@@ -15,3 +15,11 @@ gh repo clone jshef747/claude-setup ~/claude-setup && ~/claude-setup/install.sh
 
 Skills from claude.ai (`anthropic-skills:*`, council, answer-shuffler, ...) and org plugins
 (engineering, data, design, finance, productivity) sync automatically when you sign in.
+
+## Cursor
+
+With Settings → Agents → Third-Party Imports → "Include Third-Party Plugins, Skills, and Other Configs" on (the default), Cursor loads `~/.claude/skills` and the plugins Claude Code installed, so plugins need Claude Code installed first. Without it, `install.sh` still installs the skills and instructions.
+
+- Cursor does not read the global `~/.codex/AGENTS.md` or `~/.claude/CLAUDE.md`, so `install.sh` rebuilds `~/.cursor/rules/global-instructions.mdc` (always applied) from `~/.codex/AGENTS.md` on every run. Edit `AGENTS.md`, then re-run.
+- `level-bar` and `he-replies` use the Claude desktop app's UI plugin API (`ui.render`, `prompt.compose`), which Cursor has no equivalent for, so they only work in Claude.
+- `levels` is a `/levels` command only (`disable-model-invocation`). In Cursor, ponytail's always-on rule stays in force, so a chosen ponytail level only lasts for that chat.
