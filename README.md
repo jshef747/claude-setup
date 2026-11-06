@@ -11,6 +11,7 @@ gh repo clone jshef747/claude-setup ~/claude-setup && ~/claude-setup/install.sh
 - `instructions/AGENTS.md` → `~/.codex/AGENTS.md`, shared by Claude Code through `instructions/CLAUDE.md` → `~/.claude/CLAUDE.md`. Existing files are kept.
 - Plugins from GitHub marketplaces: html-plan, vibe-wise, caveman, ponytail, impeccable, hebrew-rtl, marketing-skills
 - From `ai-research-skills`, only rag, prompt-engineering, agents and observability. Its other 19 plugins are available from that marketplace but not installed, to save session context.
+- REA ([morluto/rea](https://github.com/morluto/rea)), a reverse-engineering MCP server plus the `reverse-engineer-anything` skill: `npm install --global rea-agents && rea setup --client claude_code`. Needs Node 24.22.1 or later. Update with `rea update`.
 - `rtl-hebrew-docs` has its `allowed-tools` line removed on purpose, so Python, pip, Node and npm still ask for approval.
 
 Skills from claude.ai (`anthropic-skills:*`, council, answer-shuffler, ...) and org plugins
