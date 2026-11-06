@@ -1,1 +1,1 @@
-{ "name": "level-bar", "version": "0.1.1", "description": "Band above the prompt to pick caveman and ponytail levels.", "types": "./types/index.d.ts" }
+{ "name": "level-bar", "version": "0.2.3", "description": "Band above the prompt to pick caveman and ponytail levels.", "types": "./types/index.d.ts" }

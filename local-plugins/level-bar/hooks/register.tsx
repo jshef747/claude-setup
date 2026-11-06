@@ -13,18 +13,51 @@ const detail = atom({ plugin: 'level-bar', key: 'detail' } as const, null as Det
 const kfmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
 const LABELS: Record<string, string> = { five_hour: '5h', seven_day: 'Week' }
-const tone = (p: number) => (p >= 85 ? 'red' : p >= 60 ? 'yellow' : 'green')
-const bar = (p: number, width: number) => {
-  const filled = Math.min(width, Math.round((Math.min(p, 100) / 100) * width))
-  return '▓'.repeat(filled) + '░'.repeat(width - filled)
+const WARN_NAMES: Record<string, string> = { Context: 'Context window', '5h': '5-hour limit', Week: 'Weekly limit' }
+
+// Capsule gauge: a neutral track, one fill coloured by the gauge's zone, a tick where red begins.
+const AMBER = 60
+const RED = 85
+const CAP_W = 72
+const CAP_H = 8
+const CELLS = 12
+
+type Zone = 'success' | 'warning' | 'error'
+const zone = (p: number): Zone => (p >= RED ? 'error' : p >= AMBER ? 'warning' : 'success')
+// An Svg is drawn as an image and cannot follow the theme: mid-tone hues that hold on light and dark.
+const HEX: Record<Zone, string> = { success: '#3fb950', warning: '#d29922', error: '#f85149' }
+
+const r = CAP_H / 2
+const capsuleSvg = (p: number, hex: string, tick: boolean) => {
+  const v = Math.max(0, Math.min(p, 100))
+  // A sliver under one cap's width still shows as a dot, so 1% never reads as empty.
+  const fill = v > 0 ? Math.max(CAP_H, (v / 100) * CAP_W) : 0
+  const tx = (RED / 100) * CAP_W
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${CAP_W}" height="${CAP_H}" viewBox="0 0 ${CAP_W} ${CAP_H}">` +
+    `<rect width="${CAP_W}" height="${CAP_H}" rx="${r}" fill="#8a8a8a" fill-opacity="0.22"/>` +
+    (fill ? `<rect width="${fill}" height="${CAP_H}" rx="${r}" fill="${hex}"/>` : '') +
+    (tick && v < RED ? `<rect x="${tx - 0.75}" y="1.5" width="1.5" height="${CAP_H - 3}" rx="0.75" fill="${HEX.error}" fill-opacity="0.55"/>` : '') +
+    '</svg>'
+  )
 }
+
+// Terminal: heavy rule for the fill, light rule for the track.
+const capsuleCells = (p: number, n: number) => Math.round((Math.max(0, Math.min(p, 100)) / 100) * n)
+
 const until = (iso: string | undefined, now: number) => {
   if (!iso) return ''
   const mins = Math.max(0, Math.round((Date.parse(iso) - now) / 60000))
   const d = Math.floor(mins / 1440)
   const h = Math.floor((mins % 1440) / 60)
   const m = mins % 60
-  return d ? ` ${d}d${h}h` : h ? ` ${h}h${m}m` : ` ${m}m`
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`
+}
+
+const warning = (g: Gauge, now: number) => {
+  const left = until(g.resetsAt, now)
+  const tail = g.label === 'Context' ? 'compact soon' : left ? `resets in ${left}` : ''
+  return `${WARN_NAMES[g.label] ?? g.label} ${Math.round(g.percent)}% used${tail ? `, ${tail}` : ''}`
 }
 
 const CAVEMAN = ['off', 'normal', 'ultra', 'wenyan']
@@ -83,7 +116,10 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
-    const { Box, Button, Select, Text } = $.ui.resolve(e)
+    const els = $.ui.resolve(e)
+    if (!('Select' in els)) return next(e)
+    const { Box, Button, Select, Text } = els
+    const isGraphic = 'Svg' in els
     const c = await read($, caveman)
     const p = await read($, ponytail)
     const list = await read($, gauges)
@@ -101,7 +137,7 @@ export const register: Register = on => {
     const now = await $.clock.now()
     // ponytail: width tiers from the band's own cell width, so a split chat wraps instead of clipping
     const cols = e.props.bodyColumns
-    const barW = cols >= 90 ? 10 : cols >= 60 ? 6 : 4
+    const cells = cols >= 90 ? CELLS : cols >= 60 ? 8 : 6
     const nameW = cols >= 60 ? 22 : 14
     const pickCaveman = (v: string) => {
       void update($, caveman, () => v)
@@ -111,34 +147,77 @@ export const register: Register = on => {
       void update($, ponytail, () => v)
       void $.store.set('level-bar.ponytail', v)
     }
+
+    // A usage gauge takes its zone's colour and shows where red begins; a breakdown row is plain blue.
+    const gauge = (p: number, alt: string, isBreakdown = false) => {
+      if (isGraphic) {
+        const source = capsuleSvg(p, isBreakdown ? '#58a6ff' : HEX[zone(p)], !isBreakdown)
+        return <els.Svg source={source} alt={alt} width={CAP_W} height={CAP_H} />
+      }
+      const n = capsuleCells(p, cells)
+      return (
+        <Text>
+          <Text color={isBreakdown ? 'suggestion' : zone(p)}>{'━'.repeat(n)}</Text>
+          <Text dimColor>{'─'.repeat(cells - n)}</Text>
+        </Text>
+      )
+    }
+
+    const hot = list.filter(g => g.percent >= RED)
+
     return (
-      <Box flexDirection="column" alignItems="center" paddingX={cols >= 90 ? 3 : 1} paddingY={1} gap={1}>
+      <Box
+        flexDirection="column"
+        alignItems="center"
+        paddingX={cols >= 90 ? 3 : 1}
+        paddingY={1}
+        gap={1}
+      >
         {list.length ? (
-          <Box justifyContent="center" flexWrap="wrap" columnGap={3}>
-            {list.map(g => (
-              <Box key={g.label} flexShrink={0}>
-                {g.label === 'Context' ? (
-                  <Button key="context" plain dimColor label={`📊 Context ${info ? '▾' : '▸'}`} onPress={toggle} />
-                ) : (
-                  <Text dimColor>{g.label === '5h' ? '⏱ 5h' : '📅 Week'}</Text>
-                )}
-                <Text color={tone(g.percent)}>{` ${bar(g.percent, barW)}`}</Text>
-                <Text bold>{` ${Math.round(g.percent)}%`}</Text>
-                <Text dimColor>{until(g.resetsAt, now)}</Text>
-              </Box>
-            ))}
+          <Box flexDirection="column" alignItems="center">
+            <Box justifyContent="center" flexWrap="wrap" alignItems="center" columnGap={2}>
+              {list.map(g => (
+                <Box key={g.label} flexShrink={0} flexDirection="row" alignItems="center" columnGap={1}>
+                  {g.label === 'Context' ? (
+                    <Button key="context" plain onPress={toggle}>
+                      <Text weight="medium">{`Context ${info ? "▾" : "▸"}`}</Text>
+                    </Button>
+                  ) : (
+                    <Text weight="medium">
+                      {g.label}
+                    </Text>
+                  )}
+                  {gauge(g.percent, `${g.label} ${Math.round(g.percent)}% used`)}
+                  <Text weight="semibold" tabular color={g.percent >= RED ? 'error' : undefined}>
+                    {`${Math.round(g.percent)}%`}
+                  </Text>
+                  {g.resetsAt ? (
+                    <Text color="subtle" size="footnote" tabular>
+                      {until(g.resetsAt, now)}
+                    </Text>
+                  ) : null}
+                </Box>
+              ))}
+            </Box>
+            {hot.length ? (
+              <Text color="error" size="footnote">
+                {hot.map(g => warning(g, now)).join('   ')}
+              </Text>
+            ) : null}
           </Box>
         ) : null}
         {info ? (
           <Box flexDirection="column" alignItems="center">
-            <Text dimColor>{`${info.model} · ${kfmt(info.total)} / ${kfmt(info.max)} tokens`}</Text>
+            <Text color="subtle" size="footnote">{`${info.model} · ${kfmt(info.total)} / ${kfmt(info.max)} tokens`}</Text>
             {info.rows.map(r => (
-              <Text key={r.name}>
-                <Text dimColor>{r.name.padEnd(nameW)}</Text>
-                <Text color="cyan">{bar((r.tokens / info.max) * 100 * 4, barW)}</Text>
-                <Text>{` ${kfmt(r.tokens).padStart(6)} `}</Text>
-                <Text dimColor>{`${((r.tokens / info.max) * 100).toFixed(1)}%`}</Text>
-              </Text>
+              <Box key={r.name} flexDirection="row" alignItems="center" columnGap={1}>
+                <Text color="subtle" size="footnote">
+                  {r.name.padEnd(nameW)}
+                </Text>
+                {gauge(Math.min(100, (r.tokens / info.max) * 100 * 4), `${r.name} ${kfmt(r.tokens)} tokens`, true)}
+                <Text tabular>{kfmt(r.tokens).padStart(6)}</Text>
+                <Text color="subtle" size="footnote" tabular>{`${((r.tokens / info.max) * 100).toFixed(1)}%`}</Text>
+              </Box>
             ))}
           </Box>
         ) : null}
