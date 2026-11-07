@@ -1,0 +1,9 @@
+{
+  "name": "rtl-mode",
+  "version": "0.1.0",
+  "description": "RTL mode: /rtl toggles right-to-left display of Hebrew lines in messages",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Jonathan"
+  }
+}
