@@ -37,6 +37,7 @@
 - Start with the cheapest proof that really shows the result. Check what was saved, not only what the screen showed.
 - Test with fake data, never against real user data.
 - A timeout isn't a failure: read the result before retrying an action that could run twice.
+- Before a script deletes or overwrites anything, it checks that it is in the folder it meant to be in and stops at the first failed step.
 - After two failures of the same step, or 5 minutes stuck, stop, say what is stuck and offer a faster route.
 - What can only be proven on the real environment or device is reported as unverified until it is.
 
