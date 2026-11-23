@@ -25,6 +25,8 @@ put() {
 
 put base/AGENTS.md AGENTS.md
 put base/CLAUDE.md CLAUDE.md
+put base/README.md README.md
+put base/claude/settings.json .claude/settings.json
 put base/gitignore .gitignore
 put base/handoffs/handoff.md handoffs/handoff.md
 put team/docs/team.md docs/team.md

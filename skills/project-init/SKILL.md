@@ -19,13 +19,14 @@ Two modes: **init** a project, and **learn** a rule. The rules live in `assets/b
    - Project memory keeps only what `AGENTS.md` and `docs/team.md` don't say. Back it up before removing anything.
    - Done when every removed line has a home, or is stale and reported as such.
 5. Add no source folders, dependencies or CI: the stack's own generator does that when there is code. If the folder is not in a git repository, run `git init`. Don't commit.
-6. Say that the team agents load from the next session. Show the file tree and what is still "Not set yet".
+6. Check loading in a fresh session: `claude -p "Name the first heading of AGENTS.md and list the team-* agents"`. If it can't run (not signed in, no CLI), say that loading is unverified.
+7. Show the file tree and what is still "Not set yet".
 
 ## Learn
 
 Jonathan said yes to a rule proposed under "Improving these rules".
 
-1. Edit `assets/base/AGENTS.md` (or `assets/team/`, for a team rule) and the same place in the current project. Rewrite the line that covers the subject before adding a new one, so each rule has one home and the file stays short enough to be followed.
-2. This skill's only copy is `~/claude-setup/skills/project-init`. The skill folders link to it, so edit it in place. Don't commit.
+1. Edit `assets/base/AGENTS.md` (or `assets/team/`, for a team rule) and the same place in the current project. Rewrite the line that covers the subject before adding a new one, so each rule has one home. If the project's `AGENTS.md` is over its size limit, propose cuts to Jonathan in the same step.
+2. This skill's only copy is `~/claude-setup/skills/project-init`. The skill folders link to it, so edit it in place. Commit in `claude-setup` only when Jonathan asks.
 
 Other existing projects don't change by themselves. Running init in one shows what it is missing.

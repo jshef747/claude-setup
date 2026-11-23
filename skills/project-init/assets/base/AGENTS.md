@@ -56,9 +56,10 @@
 - If `docs/next-release.md` exists, each user-visible change adds a line there in the same PR. Only a release bumps the version, then empties the list.
 
 ### Improving these rules
-- When you find something worth keeping for projects of any stack (a correction, a preference, a costly mistake), ask Jonathan at the end of the step, one rule at a time, quoting the exact line. Skip what is already said here or globally, declined below, secret, or specific to one project or one computer's hardware.
+- When you find something worth keeping for projects of any stack (a correction that came up twice, or one costly mistake or clear preference), ask Jonathan at the end of the step, one rule at a time, quoting the exact line. Skip what is already said here or globally, declined below, secret, or specific to one project or one computer's hardware.
 - On a yes, use the `project-init` skill's learn mode. On a no, add the line under "Declined rules".
-- What is true only for this project is written in this file, outside "How to work".
+- What is true only for this project is written in this file, outside "How to work". A rule for one folder only goes in that folder's own `AGENTS.md`, next to a `CLAUDE.md` of `@AGENTS.md`.
+- Keep this file under about 200 lines and 15 KB. Before adding a line, cut one whose removal would cause no mistake. Detail about one feature goes in `docs/<feature>.md`, and this file keeps a pointer and the mistakes to avoid. History (what was removed, old migrations) stays in git, not here.
 
 ## Decisions
 
