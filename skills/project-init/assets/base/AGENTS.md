@@ -25,8 +25,7 @@
 
 ### Usage and models
 - Spend tokens as if usage were always scarce. How work is split depends on its risk, never on the usage left.
-- The main session hands an easy, well-scoped task (a search, a mechanical edit, a rename, docs, screenshots, a small clear fix) to a cheap agent without asking: haiku for mechanical work, sonnet when it needs a little judgment. The brief names the files, the change and how to tell it's done, not the whole conversation.
-- Accept delegated work after `git diff --stat`, the tests and a check that it stayed in scope, without redoing it. If it failed once, do it yourself.
+- Do easy work yourself: a brief and a check cost more than the task. Hand off only a wide search whose output would flood the context, to a cheap read-only agent.
 - Money, data, security, sync and design decisions stay on the main model.
 - Read with search and excerpts before whole files, and keep tool output short.
 - One writer per checkout at a time. Independent work can run in parallel, each writer in its own worktree off the remote main branch.
@@ -35,6 +34,7 @@
 
 ### Testing
 - Start with the cheapest proof that really shows the result. Check what was saved, not only what the screen showed.
+- While working, run only the tests for what changed. Run the full suite once before a commit, and full builds once before a merge, only for the targets the change touches.
 - Test with fake data, never against real user data.
 - A timeout isn't a failure: read the result before retrying an action that could run twice.
 - Before a script deletes or overwrites anything, it checks that it is in the folder it meant to be in and stops at the first failed step.
@@ -43,7 +43,7 @@
 
 ### Product and design
 - When important data is missing or unclear, ask. Never guess it and never drop it silently.
-- After a UI change, send screenshots without being asked, in light and dark mode if both exist.
+- After a UI change, send screenshots of the changed screen without being asked, in dark mode too only when colors changed. No screenshots for logic-only changes.
 - Changing a stored field or a public input: check what happens to old clients and existing data first.
 - Secrets never go in the repo, data files, backups or logs.
 
@@ -57,10 +57,10 @@
 - If `docs/next-release.md` exists, each user-visible change adds a line there in the same PR. Only a release bumps the version, then empties the list.
 
 ### Improving these rules
-- When you find something worth keeping for projects of any stack (a correction that came up twice, or one costly mistake or clear preference), ask Jonathan at the end of the step, one rule at a time, quoting the exact line. Skip what is already said here or globally, declined below, secret, or specific to one project or one computer's hardware.
+- When you find something worth keeping for projects of any stack (a correction that came up twice, or one costly mistake or clear preference), ask Jonathan at the end of the step, one rule at a time, quoting the exact line. Skip what is already here or global, declined below, secret, or specific to one project or computer.
 - On a yes, use the `project-init` skill's learn mode. On a no, add the line under "Declined rules".
 - What is true only for this project is written in this file, outside "How to work". A rule for one folder only goes in that folder's own `AGENTS.md`, next to a `CLAUDE.md` of `@AGENTS.md`.
-- Keep this file under about 200 lines and 15 KB. Before adding a line, cut one whose removal would cause no mistake. Detail about one feature goes in `docs/<feature>.md`, and this file keeps a pointer and the mistakes to avoid. History (what was removed, old migrations) stays in git, not here.
+- Keep this file under about 200 lines and 15 KB. Before adding a line, cut one whose removal would cause no mistake. Detail about one feature goes in `docs/<feature>.md`, and this file keeps a pointer and the mistakes to avoid. History stays in git.
 
 ## Decisions
 
