@@ -30,7 +30,5 @@ put base/claude/settings.json .claude/settings.json
 put base/gitignore .gitignore
 put base/handoffs/handoff.md handoffs/handoff.md
 put team/docs/team.md docs/team.md
-for role in developer reviewer qa; do
-  put "team/claude/agents/team-$role.md" ".claude/agents/team-$role.md"
-done
+put team/claude/agents/team-reviewer.md .claude/agents/team-reviewer.md
 if [ $# -eq 2 ]; then put release/docs/next-release.md docs/next-release.md; fi
