@@ -22,8 +22,8 @@ mkdir -p "$HOME/.cursor/rules"
   cat "$HOME/.codex/AGENTS.md"
 } > "$HOME/.cursor/rules/global-instructions.mdc"
 
-# The agent-desktop skill needs its CLI.
-npm install -g --allow-scripts=agent-desktop agent-desktop || echo "!! failed: agent-desktop"
+# The agent-desktop skill needs its CLI (desktop only, so not on Linux cloud sessions).
+if [ "$(uname)" = Darwin ]; then npm install -g --allow-scripts=agent-desktop agent-desktop || echo "!! failed: agent-desktop"; fi
 
 command -v claude >/dev/null || {
   echo "Claude Code not found, so plugins were skipped. Install it (https://claude.com/claude-code) and re-run; Cursor imports them from there."
@@ -31,7 +31,9 @@ command -v claude >/dev/null || {
 }
 
 add() { claude plugin marketplace add "$1" >/dev/null 2>&1 || true; }
+add anthropics/claude-plugins-official
 add anthropics/claude-plugins-community
+add zycck/claude-mods
 add nykooi1/vibe-wise
 add JuliusBrussee/caveman
 add DietrichGebert/ponytail
@@ -43,7 +45,9 @@ add "$C/local-plugins"
 for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail@ponytail \
          impeccable@impeccable level-bar@local-plugins rtl-mode@local-plugins \
          marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
-         agents@ai-research-skills observability@ai-research-skills; do
+         agents@ai-research-skills observability@ai-research-skills \
+         superpowers@claude-plugins-official mattpocock-skills@claude-plugins-official \
+         plan-progress@zycck-mods plan-mirror@local-plugins; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
 echo "Done. Restart Claude Code and Cursor."
