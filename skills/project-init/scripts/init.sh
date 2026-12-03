@@ -28,7 +28,7 @@ put base/CLAUDE.md CLAUDE.md
 put base/README.md README.md
 put base/claude/settings.json .claude/settings.json
 put base/gitignore .gitignore
-put base/handoffs/handoff.md handoffs/handoff.md
+put base/docs/orchestrator.md docs/orchestrator.md
 put team/docs/team.md docs/team.md
 put team/claude/agents/team-reviewer.md .claude/agents/team-reviewer.md
 if [ $# -eq 2 ]; then put release/docs/next-release.md docs/next-release.md; fi

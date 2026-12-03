@@ -16,10 +16,11 @@
 
 ### Team
 - If `docs/team.md` exists, the main session reads it before any task that changes the product and follows it.
-- A subagent follows only its role and returns questions and proposals to the main session, which alone talks to Jonathan, updates the handoff and proposes rules.
+- A subagent follows only its role and returns questions and proposals to the main session, which alone talks to Jonathan, updates `docs/orchestrator.md` and proposes rules.
+- A session or subagent started by the orchestrator is a worker: it asks and reports to the orchestrator, never to Jonathan, commits only on its own branch, and never edits `docs/orchestrator.md` or the Decisions below. It pushes, opens a PR or merges only when the orchestrator passes on Jonathan's yes.
 
 ### Approvals
-- Commit, push and merge only when asked, except a change to `handoffs/handoff.md` alone: commit, push and merge it without asking. A release or deploy needs its own yes.
+- Commit, push and merge only when asked, except a change to `docs/orchestrator.md` alone: commit, push and merge it without asking. A worker the orchestrator started commits on its own branch without asking. A release or deploy needs its own yes.
 - When merging is asked for: branch, PR, merge commit, then update main.
 - A step that needs Jonathan (a device, a login, a payment): finish everything else, say what is needed, then wait until they say they are there. Don't retry or poll in the background.
 
@@ -29,7 +30,7 @@
 - Money, data, security, sync and design decisions stay on the main model.
 - Read with search and excerpts before whole files, and keep tool output short.
 - One writer per checkout at a time. Independent work can run in parallel, each writer in its own worktree off the remote main branch.
-- Check the usage limits (`get_usage` in the Claude app) before long work, between phases and after a limit warning, never by polling. At 90%, reach a safe point, update the handoff and ask. If usage can't be read, say so.
+- Check the usage limits (`get_usage` in the Claude app) before long work, between phases and after a limit warning, never by polling. At 90%, reach a safe point, update `docs/orchestrator.md` and ask. If usage can't be read, say so.
 - Saving tokens never lowers quality or skips verification and review of risky work.
 
 ### Testing
@@ -52,8 +53,8 @@
 - Separate what was verified from what was not.
 
 ### Continuity
-- Before continuing earlier work, read `handoffs/handoff.md` and compare the checkout with the remote main branch: the work may already have shipped.
-- After each task rewrite `handoffs/handoff.md`: current state and open items only, no session log. Lasting rules and decisions go in this file. The handoff is tracked in git, so don't gitignore it, also when the `session-handoff` skill says to.
+- Before continuing earlier work, read `docs/orchestrator.md` and compare the checkout with the remote main branch: the work may already have shipped.
+- After each change in state, the orchestrator (or the main session when none runs) rewrites `docs/orchestrator.md`: current state and open items only, no session log. Lasting rules and decisions go in this file. It is tracked in git, so don't gitignore it, also when the `session-handoff` skill says to.
 - If `docs/next-release.md` exists, each user-visible change adds a line there in the same PR. Only a release bumps the version, then empties the list.
 
 ### Improving these rules

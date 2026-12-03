@@ -2,7 +2,7 @@
 
 Jonathan asked to work this way. To turn it off, delete this file and `.claude/agents/team-reviewer.md`.
 
-The main session works alone by default: no plan file, no reviewer, no other agents. For an easy task, doing it costs less than writing a brief and checking what comes back.
+The main session works alone by default: no plan file, no reviewer, no other agents. For an easy task, doing it costs less than writing a brief and checking what comes back. When an orchestrator runs, it is the main session and always delegates (`orchestrator` skill).
 
 ## Risky changes
 
