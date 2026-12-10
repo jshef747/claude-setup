@@ -3,6 +3,7 @@
 - Never use the em dash. Use a plain dash "-" instead.
 - Never add the agent's name as co-author in commit messages.
 - Never hand-edit CHANGELOG.md files or files marked as auto-generated.
+- The `plan-mirror` mod copies the app's task list into the plan-progress bar, so do not open a second bar for the same task.
 - In technical decisions, give little weight to development cost. Favor quality, simplicity, robustness, scalability and long-term maintainability.
 - For one-off or infrequent operational work, take the simplest direct end-to-end path. Add wrappers, control planes, policy layers, custom verifiers or automation only when a concrete blocker or repeated need justifies them.
 - Start every bug fix by reproducing the bug end to end, as close as possible to what a user would experience, so the fix addresses the real problem.
