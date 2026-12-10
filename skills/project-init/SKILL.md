@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: Set up a project of any stack to work the way Jonathan likes (agent instructions, working rules, agent team, handoff, optional release notes), and keep those rules improving. Use whenever Jonathan starts a new project, says "project init", "new project", "פרויקט חדש" or "תאתחל פרויקט", asks to make an existing repo follow their way of working, or approves adding a lesson to the way they work.
+description: Set up a project of any stack to work the way Jonathan likes (agent instructions, working rules, agent team, orchestrator state file, optional release notes), and keep those rules improving. Use whenever Jonathan starts a new project, says "project init", "new project", "פרויקט חדש" or "תאתחל פרויקט", asks to make an existing repo follow their way of working, or approves adding a lesson to the way they work.
 ---
 
 # Project init
@@ -15,7 +15,7 @@ Two modes: **init** a project, and **learn** a rule. The rules live in `assets/b
 4. For each kept file, read it and show Jonathan what is missing compared with the template. Merge only on a yes, and give every rule one home:
    - `AGENTS.md` holds the project's instructions. Move the content of an existing `CLAUDE.md` there and leave it as the one line `@AGENTS.md`.
    - Where the project already says what a template rule says, keep the template's rule and only the project's specifics.
-   - The handoff keeps state and open items. Move lasting rules and decisions out of it into `AGENTS.md`.
+   - `docs/orchestrator.md` keeps state and open items. An existing `handoffs/handoff.md` moves into it, its lasting rules and decisions into `AGENTS.md`, then it is deleted.
    - Project memory keeps only what `AGENTS.md` and `docs/team.md` don't say. Back it up before removing anything.
    - Done when every removed line has a home, or is stale and reported as such.
 5. Add no source folders, dependencies or CI: the stack's own generator does that when there is code. If the folder is not in a git repository, run `git init`. Don't commit.

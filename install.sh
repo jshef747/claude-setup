@@ -39,12 +39,15 @@ add pbakaus/impeccable
 add hemichaeli/hebrew-rtl
 add coreyhaines31/marketingskills
 add orchestra-research/AI-research-SKILLs
+add ayghri/i-have-adhd
 add "$C/local-plugins"
 
 for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail@ponytail \
          impeccable@impeccable hebrew-rtl@hebrew-rtl level-bar@local-plugins he-replies@local-plugins \
          marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
-         agents@ai-research-skills observability@ai-research-skills; do
+         agents@ai-research-skills observability@ai-research-skills \
+         mattpocock-skills@claude-plugins-official superpowers@claude-plugins-official \
+         i-have-adhd@i-have-adhd; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
 echo "Done. Restart Claude Code and Cursor."
