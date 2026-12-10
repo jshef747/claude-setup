@@ -36,14 +36,13 @@ add nykooi1/vibe-wise
 add JuliusBrussee/caveman
 add DietrichGebert/ponytail
 add pbakaus/impeccable
-add hemichaeli/hebrew-rtl
 add coreyhaines31/marketingskills
 add orchestra-research/AI-research-SKILLs
 add ayghri/i-have-adhd
 add "$C/local-plugins"
 
 for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail@ponytail \
-         impeccable@impeccable hebrew-rtl@hebrew-rtl level-bar@local-plugins he-replies@local-plugins \
+         impeccable@impeccable level-bar@local-plugins rtl-mode@local-plugins plan-mirror@local-plugins \
          marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
          agents@ai-research-skills observability@ai-research-skills \
          mattpocock-skills@claude-plugins-official superpowers@claude-plugins-official \

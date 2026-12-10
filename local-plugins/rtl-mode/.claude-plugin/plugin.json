@@ -1,0 +1,9 @@
+{
+  "name": "rtl-mode",
+  "version": "0.3.2",
+  "description": "RTL mode: Hebrew message lines shown right-to-left automatically, state in the status line, /rtl off to disable",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Jonathan"
+  }
+}

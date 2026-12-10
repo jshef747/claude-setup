@@ -1,0 +1,1 @@
+{ "name": "plan-mirror", "version": "0.1.0", "author": { "name": "Jonathan Sheffer" }, "description": "Mirrors the desktop app's task list (update_plan) into a plan-progress bar" }
