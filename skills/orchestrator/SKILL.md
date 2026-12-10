@@ -51,15 +51,31 @@ After each write to this file or to `AGENTS.md`, commit it locally on `main` (ne
 
 ## Routing
 
+Researched 2026-12-04 from Anthropic's docs (models overview, effort, choosing a model, cost vs intelligence, Claude Code model config and subagents). Opus costs 2x Sonnet per token; on coding benchmarks the gap is small, and Opus leads on open-ended judgment.
+
 | Task | Model | Effort |
 |---|---|---|
-| Docs, copy, small text or config edits | Haiku | low-medium |
-| Regular code, tests, refactors, research | Sonnet | medium-high |
-| Money, data, security, sync, design, hard bugs | Opus | high |
+| Docs, copy, small text or config edits | Haiku | low |
+| Release steps, screenshots | Haiku (Sonnet if a step needs judgment) | medium |
+| Read-only code research, mapping, measuring | Haiku | medium |
+| Feature code with a clear spec, tests, refactors | Sonnet | medium |
+| UI and design implementation | Sonnet | high |
+| Plans and specs for risky features (then `team-reviewer`) | Opus | high |
+| Code touching money, security, sync or stored data | Opus | high |
+| Hard bug after a failed attempt (fresh context, with the failure log) | Opus | high |
+| Code review | Opus | high |
+
+Escalation:
+1. Raise effort on the same model before changing model.
+2. Move Sonnet to Opus after one failed attempt at `high`, or when the work is open-ended. Never retry the same model twice.
+3. `xhigh` and `max` only where a gain was measured; `max` can score lower and spawns its own reviewers. Fable only if Opus at `xhigh` falls short.
+4. Always set effort explicitly: Claude Code's default for Sonnet is `medium`.
+5. Don't split one dependent chain across cheaper workers: delegation pays only for routine or parallel work.
 
 - Default is a nested session. It is visible in the sidebar, survives you, and wakes you when done.
 - If the task needs a model or effort above your own, use a subagent instead, because `start_session` silently caps both at yours.
 - Read-only tasks that would flood your context (wide searches) go to a cheap read-only worker, never into your own reads.
+- Every brief says: no `Co-Authored-By` or agent name in commit messages.
 
 ## Dispatch
 

@@ -1,11 +1,38 @@
 {
   "name": "local-plugins",
-  "owner": { "name": "Jonathan Sheffer" },
+  "owner": {
+    "name": "Jonathan Sheffer"
+  },
   "plugins": [
-    { "name": "level-bar", "source": "./level-bar", "description": "Band above the prompt: usage gauges with context details, plus caveman and ponytail level selectors." },
-    { "name": "rtl-mode", "source": "./rtl-mode", "description": "/rtl or a switch above the prompt turns RTL mode on and off: Hebrew message lines drawn in the direction of most of their letters, plus Hebrew writing guidance for Claude." },
-    { "name": "he-replies", "source": "./he-replies", "description": "Hebrew replies right-to-left in the desktop app (the reply half of text-format-he-en, to run beside hebrew-rtl). Replaced by rtl-mode." },
-    { "name": "usage-bar", "source": "./usage-bar", "description": "Context and rate-limit bar above the prompt. Replaced by level-bar." },
-    { "name": "text-format-he-en", "source": "./text-format-he-en", "description": "Hebrew replies and prompts right-to-left in the desktop app. Replaced by rtl-mode." }
+    {
+      "name": "plan-mirror",
+      "source": "./plan-mirror",
+      "description": "Mirrors the desktop app's task list (update_plan) into a plan-progress bar, so every multi-step task gets a bar."
+    },
+    {
+      "name": "level-bar",
+      "source": "./level-bar",
+      "description": "Band above the prompt: usage gauges with context details, plus caveman and ponytail level selectors."
+    },
+    {
+      "name": "rtl-mode",
+      "source": "./rtl-mode",
+      "description": "Automatic RTL with its state in the status line (/rtl off to disable): Hebrew message lines drawn in the direction of most of their letters, plus Hebrew writing guidance for Claude."
+    },
+    {
+      "name": "he-replies",
+      "source": "./he-replies",
+      "description": "Hebrew replies right-to-left in the desktop app (the reply half of text-format-he-en, to run beside hebrew-rtl). Replaced by rtl-mode."
+    },
+    {
+      "name": "usage-bar",
+      "source": "./usage-bar",
+      "description": "Context and rate-limit bar above the prompt. Replaced by level-bar."
+    },
+    {
+      "name": "text-format-he-en",
+      "source": "./text-format-he-en",
+      "description": "Hebrew replies and prompts right-to-left in the desktop app. Replaced by rtl-mode."
+    }
   ]
 }

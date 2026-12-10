@@ -8,26 +8,28 @@ const RLM = '‏'
 const LRM = '‎'
 const RLE = '‫'
 const LRE = '‪'
-const PDF = '‬'
+const LRI = '⁦'
+const RLI = '⁧'
+const PDI = '⁩'
 const R = RLM + RLE
 const L = LRM + LRE
 
 test('a Hebrew line opens RTL and isolates its English code spans', () => {
-  expect(rtl('הרץ את `npm test` עכשיו')).toBe(`${R}הרץ את ${LRE}\`npm test\`${PDF} עכשיו`)
+  expect(rtl('הרץ את `npm test` עכשיו')).toBe(`${R}הרץ את ${LRI}\`npm test\`${PDI} עכשיו`)
 })
 
 test('an English line with a Hebrew quote holding an English word', () => {
-  expect(rtl('Run the "שלום world בדיקה" step')).toBe(`${L}Run the "${RLE}שלום world בדיקה${PDF}" step`)
+  expect(rtl('Run the "שלום world בדיקה" step')).toBe(`${L}Run the "${RLI}שלום world בדיקה${PDI}" step`)
 })
 
 test('an English line wraps a loose Hebrew stretch with its trailing punctuation', () => {
-  expect(rtl('The word is שלום עולם, then more text')).toBe(`${L}The word is ${RLE}שלום עולם,${PDF} then more text`)
+  expect(rtl('The word is שלום עולם, then more text')).toBe(`${L}The word is ${RLI}שלום עולם,${PDI} then more text`)
 })
 
 test('quotes, code and links do not vote on the direction', () => {
   // the English quote and code outweigh the Hebrew, but do not count
   expect(rtl('כתוב "a very long english quote" ו `some_long_identifier` כאן')).toBe(
-    `${R}כתוב "a very long english quote" ו ${LRE}\`some_long_identifier\`${PDF} כאן`,
+    `${R}כתוב "${LRI}a very long english quote${PDI}" ו ${LRI}\`some_long_identifier\`${PDI} כאן`,
   )
   expect(rtl('See [מדריך ארוך מאוד](https://x.io) now')).toBe(`${L}See [מדריך ארוך מאוד](https://x.io) now`)
 })
@@ -46,20 +48,29 @@ test('code blocks and lines without Hebrew stay as they are', () => {
 test('each table cell gets its own direction', () => {
   const text = '| שם | Name |\n| --- | --- |\n| ערך | the שלום value |'
   expect(rtl(text)).toBe(
-    `| ${R}שם | Name |\n| --- | --- |\n| ${R}ערך | ${L}the ${RLE}שלום${PDF} value |`,
+    `| ${R}שם | Name |\n| --- | --- |\n| ${R}ערך | ${L}the ${RLI}שלום${PDI} value |`,
   )
+})
+
+test('a line that opens with Hebrew stays RTL even when English outnumbers it', () => {
+  expect(rtl('➡️ כן, Cloudflare Worker.')).toBe(`${R}➡️ כן, ${LRI}Cloudflare Worker${PDI}.`)
+})
+
+test('punctuation between English pieces in a Hebrew line follows the Hebrew line', () => {
+  // the colon ends one isolate, so "merge commit" and the link do not read as one reversed phrase
+  expect(rtl('נכנס ב merge commit: [repo#45](https://x.io).')).toBe(
+    `${R}נכנס ב ${LRI}merge commit${PDI}: ${LRI}[repo#45](https://x.io)${PDI}.`,
+  )
+  expect(rtl('ב iOS 18: SwiftUI, Xcode 26 ו PR')).toBe(
+    `${R}ב ${LRI}iOS 18${PDI}: ${LRI}SwiftUI${PDI}, ${LRI}Xcode 26${PDI} ו ${LRI}PR${PDI}`,
+  )
+  // English words and code with only spaces between them stay one phrase
+  expect(rtl('הרץ run `npm test` עכשיו')).toBe(`${R}הרץ ${LRI}run \`npm test\`${PDI} עכשיו`)
 })
 
 test('gershayim is not a quote mark', () => {
   expect(rtl('צה"ל')).toBe(`${R}צה"ל`)
 })
-
-const BAND = {
-  plugin: 'rtl-mode',
-  component: 'AbovePrompt',
-  requestId: 'above-prompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} },
-} as const
 
 const run = ($: Engine, args: string) =>
   $.command.run({ command: 'rtl', args, origin: { kind: 'plugin', name: 'test' }, presentation: { isFullscreen: false, columns: 80 } })
@@ -70,34 +81,35 @@ const start = async ($: Engine, on: On) => {
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
 }
 
-test('/rtl toggles, the band follows and the store keeps it', async ($, on) => {
-  const store: Record<string, unknown> = {}
+test('automatic by default; /rtl toggles, the store and the status line follow', async ($, on) => {
+  const store: Record<string, unknown> = { isOn: false } // an old manual "off" does not carry over
   on('store.get', (_, e) => ({ value: store[e.key] }))
   on('store.set', (_, e) => {
     store[e.key] = e.value
     return { value: undefined }
   })
-  on('ui.render', ($, e) => {
-    const { Box } = $.ui.resolve(e)
-    return <Box />
+  let status: string | undefined
+  on('ui.status', (_, e) => {
+    status = e.text
+    return { value: undefined }
   })
   await start($, on)
+  expect(status).toBe('RTL auto')
 
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect((await ui.find({ type: 'Text', text: /OFF/ }))?.text).toBe(' ● OFF ')
-
-  expect((await run($, 'on')).text).toBe('RTL mode ON')
-  expect(store.isOn).toBe(true)
-  expect((await ui.find({ type: 'Text', text: /ON ●/ }))?.text).toBe(' ON ● ')
-
-  await ui.press({ key: 'rtl' })
-  expect(store.isOn).toBe(false)
-  expect((await run($, '')).text).toBe('RTL mode ON')
-  await ui.unmount()
+  expect((await run($, '')).text).toBe('RTL off')
+  expect(store.enabled).toBe(false)
+  expect(status).toBe('RTL off')
+  expect((await run($, 'on')).text).toBe('RTL auto: Hebrew lines are shown right-to-left')
+  expect(store.enabled).toBe(true)
+  expect(status).toBe('RTL auto')
+  expect((await run($, 'x')).text).toBe('Usage: /rtl, /rtl on, /rtl off')
 })
 
-test('when on, messages are rewritten and the prompt gains guidance', async ($, on) => {
-  mock.store(on, { isOn: true })
+const compose = ($: Engine) =>
+  $.prompt.compose({ model: 'm', promptModel: 'm', surfaces: [], tools: [], outputStyle: null, traits: [] })
+
+test('messages are rewritten; guidance joins only once Hebrew is written', async ($, on) => {
+  mock.store(on)
   let drawn = ''
   on('ui.render', ($, e) => {
     drawn = (e.props as { text: string }).text
@@ -105,6 +117,7 @@ test('when on, messages are rewritten and the prompt gains guidance', async ($, 
     return <Text>{drawn}</Text>
   })
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' as const }] }))
+  on('prompt.submit', (_, e) => ({ text: e.text }))
   await start($, on)
 
   const ui = await $.ui.mount({
@@ -117,21 +130,11 @@ test('when on, messages are rewritten and the prompt gains guidance', async ($, 
   expect(drawn).toBe(`${R}שלום`)
   await ui.unmount()
 
-  const composed = await $.prompt.compose({ model: 'm', promptModel: 'm', surfaces: [], tools: [], outputStyle: null, traits: [] })
-  expect(composed.sections.at(-1)?.id).toBe('rtl-mode:guidance')
-})
+  await $.prompt.submit({ text: 'hello', wait: false, origin: { kind: 'composer' } })
+  expect((await compose($)).sections.at(-1)?.id).toBe('intro')
+  await $.prompt.submit({ text: 'שלום', wait: false, origin: { kind: 'composer' } })
+  expect((await compose($)).sections.at(-1)?.id).toBe('rtl-mode:guidance')
 
-test('the band keeps what is drawn beneath it', async ($, on) => {
-  mock.store(on)
-  on('ui.render', ($, e) => {
-    const { Text } = $.ui.resolve(e)
-    return <Text>status band</Text>
-  })
-  await start($, on)
-  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
-    const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /status band/ }))?.text).toBe('status band')
-    expect((await ui.find({ type: 'Text', text: /OFF/ }))?.text).toBe(' ● OFF ')
-    await ui.unmount()
-  }
+  await run($, 'off')
+  expect((await compose($)).sections.at(-1)?.id).toBe('intro')
 })

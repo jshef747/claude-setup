@@ -22,6 +22,7 @@
 ### Approvals
 - Commit, push and merge only when asked, except a change to `docs/orchestrator.md` alone: commit, push and merge it without asking. A worker the orchestrator started commits on its own branch without asking. A release or deploy needs its own yes.
 - When merging is asked for: branch, PR, merge commit, then update main.
+- Before proposing a manual or browser step, check for an API, CLI or MCP that does it; use it, or say it exists and what it needs.
 - A step that needs Jonathan (a device, a login, a payment): finish everything else, say what is needed, then wait until they say they are there. Don't retry or poll in the background.
 
 ### Usage and models
