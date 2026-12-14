@@ -15,6 +15,11 @@ mkdir -p "$HOME/.codex"
 keep instructions/AGENTS.md "$HOME/.codex/AGENTS.md"
 keep instructions/CLAUDE.md "$C/CLAUDE.md"
 
+# Default levels: caveman off until /caveman, ponytail full.
+mkdir -p "$HOME/.config/caveman" "$HOME/.config/ponytail"
+cp config/caveman.json "$HOME/.config/caveman/config.json"
+cp config/ponytail.json "$HOME/.config/ponytail/config.json"
+
 # Cursor ignores the global AGENTS.md, so it gets an always-applied user rule rebuilt from it on every run.
 mkdir -p "$HOME/.cursor/rules"
 {
