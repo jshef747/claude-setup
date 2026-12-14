@@ -1,0 +1,1 @@
+{ "name": "reply-language", "version": "0.1.0", "author": { "name": "Jonathan Sheffer" }, "description": "Reminds Claude, on every Hebrew prompt, to reply in Hebrew" }

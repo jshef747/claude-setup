@@ -39,21 +39,24 @@ add() { claude plugin marketplace add "$1" >/dev/null 2>&1 || true; }
 add anthropics/claude-plugins-official
 add anthropics/claude-plugins-community
 add zycck/claude-mods
-add nykooi1/vibe-wise
 add JuliusBrussee/caveman
 add DietrichGebert/ponytail
 add pbakaus/impeccable
 add coreyhaines31/marketingskills
-add orchestra-research/AI-research-SKILLs
 add ayghri/i-have-adhd
 add "$C/local-plugins"
 
-for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail@ponytail \
+# Removed from the setup: uninstalled so every machine ends up with the same set.
+for p in superpowers@claude-plugins-official vibe-wise@vibe-wise rag@ai-research-skills \
+         prompt-engineering@ai-research-skills agents@ai-research-skills observability@ai-research-skills; do
+  claude plugin uninstall "$p" --scope user >/dev/null 2>&1 || true
+done
+for m in vibe-wise ai-research-skills; do claude plugin marketplace remove "$m" >/dev/null 2>&1 || true; done
+
+for p in html-plan@claude-community caveman@caveman ponytail@ponytail \
          impeccable@impeccable level-bar@local-plugins rtl-mode@local-plugins \
-         marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
-         agents@ai-research-skills observability@ai-research-skills \
-         superpowers@claude-plugins-official mattpocock-skills@claude-plugins-official \
-         plan-progress@zycck-mods plan-mirror@local-plugins \
+         marketing-skills@marketingskills mattpocock-skills@claude-plugins-official \
+         plan-progress@zycck-mods plan-mirror@local-plugins reply-language@local-plugins \
          i-have-adhd@i-have-adhd; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
