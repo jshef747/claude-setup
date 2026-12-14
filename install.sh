@@ -6,7 +6,10 @@ C="$HOME/.claude"
 
 # Cursor also loads skills from ~/.claude/skills and imports plugins installed by Claude Code.
 mkdir -p "$C/skills" "$C/local-plugins"
-cp -R skills/. "$C/skills/"
+# A skill that is already a link (on the Mac, into this repo) is live: copying onto it fails.
+for d in skills/*/; do
+  n=$(basename "$d"); [ -L "$C/skills/$n" ] || cp -R "${d%/}" "$C/skills/"
+done
 cp -R local-plugins/. "$C/local-plugins/"
 
 # Keep local edits: instructions are only copied to a machine that has none.
