@@ -53,7 +53,7 @@ for p in html-plan@claude-community vibe-wise@vibe-wise caveman@caveman ponytail
          marketing-skills@marketingskills rag@ai-research-skills prompt-engineering@ai-research-skills \
          agents@ai-research-skills observability@ai-research-skills \
          superpowers@claude-plugins-official mattpocock-skills@claude-plugins-official \
-         plan-progress@zycck-mods plan-mirror@local-plugins \
+         plan-progress@zycck-mods plan-mirror@local-plugins reply-language@local-plugins \
          i-have-adhd@i-have-adhd; do
   claude plugin install "$p" --scope user || echo "!! failed: $p"
 done
